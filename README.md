@@ -1,20 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Madinah Spaces Pilgrim
+
+Frontend for the Madinah Spaces pilgrimage & Umrah booking platform. Built with Next.js 16, Tailwind, and mock data until backend APIs are available.
 
 ## Getting Started
 
-First, run the development server:
+Copy env and run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+cp .env.example .env.local   # optional: NEXT_PUBLIC_USE_MOCK_DATA=true, NEXT_PUBLIC_API_URL
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Use **Login** / **Create Account** (mock auth; tokens stored in `localStorage`).
+
+### Environment
+
+- `NEXT_PUBLIC_USE_MOCK_DATA=true` — use mock JSON and mock auth (default until backend is ready).
+- `NEXT_PUBLIC_USE_MOCK_DATA=false` — use `NEXT_PUBLIC_API_URL` for real API; ensure backend returns the same shapes as in `src/types` and `src/lib/api/*`.
+
+### Build
+
+```bash
+pnpm build
+```
+
+If you see a `createContext is not a function` error during `next build` (known with Next 16 + some client deps), try:
+
+```bash
+pnpm exec next build --webpack
+```
+
+Then `pnpm start` to run the production server.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

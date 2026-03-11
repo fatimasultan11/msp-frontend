@@ -1,6 +1,5 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
@@ -49,14 +48,24 @@ function Button({
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
   }) {
-  const Comp = asChild ? Slot.Root : "button"
-
+  const mergedClassName = cn(buttonVariants({ variant, size, className }))
+  if (asChild && React.isValidElement(props.children)) {
+    const child = props.children as React.ReactElement<{ className?: string }>
+    const mergeProps = {
+      ...child.props,
+      className: cn(mergedClassName, child.props?.className),
+      "data-slot": "button",
+      "data-variant": variant,
+      "data-size": size,
+    }
+    return React.cloneElement(child, mergeProps as Parameters<typeof React.cloneElement>[1])
+  }
   return (
-    <Comp
+    <button
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={mergedClassName}
       {...props}
     />
   )

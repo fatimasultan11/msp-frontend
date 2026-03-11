@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+examplestructure.md
+milestone.md
+modules.md
+madinah_SRD_v1.pdf
