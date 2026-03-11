@@ -1,37 +1,49 @@
 "use client";
 
 import Link from "next/link";
-import {
-  FacebookLogo,
-  TwitterLogo,
-  YoutubeLogo,
-  InstagramLogo,
-} from "@phosphor-icons/react";
+import { FacebookLogo, TwitterLogo, YoutubeLogo, InstagramLogo } from "@phosphor-icons/react";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { cn } from "@/lib/utils";
 
-const FOOTER_LINKS = {
-  "About Us": [
-    { label: "Our Story", href: "/about" },
-    { label: "Work with us", href: "/careers" },
-  ],
-  "Our Destinations": [
-    { label: "Madina", href: "/destinations/madinah" },
-    { label: "Makkah", href: "/destinations/makkah" },
-    { label: "Jeddah", href: "/destinations/jeddah" },
-    { label: "Riyadh", href: "/destinations/riyadh" },
-  ],
-  "Our Activities": [
-    { label: "Garden of Madinah", href: "/activities/garden" },
-    { label: "Meeting with elders", href: "/activities/elders" },
-    { label: "Mount Uhud", href: "/activities/uhud" },
-    { label: "Seven Mosque", href: "/activities/seven-mosque" },
-  ],
-  "Other Activities": [
-    { label: "Cultural event & activities", href: "/activities/cultural" },
-    { label: "Historical places", href: "/activities/historical" },
-    { label: "Museum tours", href: "/activities/museums" },
-  ],
-  "Contact Us": [],
+const FOOTER_STRUCTURE: Record<string, { key: string; links: { labelKey: string; href: string }[] }> = {
+  "footer.aboutUs": {
+    key: "footer.aboutUs",
+    links: [
+      { labelKey: "footer.ourStory", href: "/about" },
+      { labelKey: "footer.workWithUs", href: "/careers" },
+    ],
+  },
+  "footer.destinations": {
+    key: "footer.destinations",
+    links: [
+      { labelKey: "footer.madina", href: "/destinations/madinah" },
+      { labelKey: "footer.makkah", href: "/destinations/makkah" },
+      { labelKey: "footer.jeddah", href: "/destinations/jeddah" },
+      { labelKey: "footer.riyadh", href: "/destinations/riyadh" },
+    ],
+  },
+  "footer.activities": {
+    key: "footer.activities",
+    links: [
+      { labelKey: "footer.ziyarah", href: "/activities/ziyarah" },
+      { labelKey: "footer.manaraQurn", href: "/activities/manara-qurn" },
+      { labelKey: "footer.mountUhud", href: "/activities/uhud" },
+      { labelKey: "footer.sevenMosques", href: "/activities/seven-mosques" },
+    ],
+  },
+  "footer.otherActivities": {
+    key: "footer.otherActivities",
+    links: [
+      { labelKey: "footer.gardens", href: "/activities/gardens" },
+      { labelKey: "footer.meetingPilgrims", href: "/activities/meeting-pilgrims" },
+      { labelKey: "footer.historicalPlaces", href: "/activities/historical" },
+      { labelKey: "footer.museum", href: "/activities/museum" },
+    ],
+  },
+  "footer.contactUs": {
+    key: "footer.contactUs",
+    links: [],
+  },
 };
 
 const SOCIAL = [
@@ -42,6 +54,8 @@ const SOCIAL = [
 ];
 
 export function Footer() {
+  const { t } = useTranslations();
+
   return (
     <footer className="mt-auto">
       <div className="bg-[var(--madinah-green)] text-white">
@@ -68,29 +82,29 @@ export function Footer() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
-              {Object.entries(FOOTER_LINKS).map(([title, links]) => (
-                <div key={title}>
-                  <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+              {Object.entries(FOOTER_STRUCTURE).map(([, { key, links }]) => (
+                <div key={key}>
+                  <h3 className="mb-3 text-sm font-semibold">{t(key)}</h3>
                   <ul className="space-y-2">
-                    {links.map(({ label, href }) => (
+                    {links.map(({ labelKey, href }) => (
                       <li key={href}>
                         <Link
                           href={href}
                           className="text-sm text-white/80 transition hover:text-white"
                         >
-                          {label}
+                          {t(labelKey)}
                         </Link>
                       </li>
                     ))}
-                    {title === "Contact Us" && (
+                    {key === "footer.contactUs" && (
                       <li className="text-sm text-white/80">
-                        +971 88 321 321
+                        {t("footer.phone")}
                         <br />
                         <a
-                          href="mailto:help@mail.madinahspaces.com"
+                          href={`mailto:${t("footer.email")}`}
                           className="hover:text-white"
                         >
-                          help@mail.madinahspaces.com
+                          {t("footer.email")}
                         </a>
                       </li>
                     )}
@@ -101,12 +115,17 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="bg-[var(--madinah-gold)]/20 py-4 text-center text-xs text-muted-foreground">
-        <p>All rights reserved. Madinah Spaces is part of Madinah travel LLC.</p>
-        <p className="mt-1">
-          Travel & Tourism License Number: — | Category: General Travel & Tourism
-          Service Provider | Commercial Registration Number: —
-        </p>
+      {/* Light brown strip: copyright */}
+      <div className="bg-[var(--madinah-gold)]/25 py-4 text-center text-xs text-muted-foreground">
+        <p className="mx-auto max-w-4xl px-4">{t("footer.copyright")}</p>
+      </div>
+      {/* Light grey strip: license & registration */}
+      <div className="border-t border-border/50 bg-muted/50 py-3 text-center text-xs text-muted-foreground">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4">
+          <span><strong className="font-medium text-foreground/80">{t("footer.licenseLabel")}:</strong> {t("footer.licenseValue")}</span>
+          <span><strong className="font-medium text-foreground/80">{t("footer.categoryLabel")}:</strong> {t("footer.categoryValue")}</span>
+          <span><strong className="font-medium text-foreground/80">{t("footer.commercialRegLabel")}:</strong> {t("footer.commercialRegValue")}</span>
+        </div>
       </div>
     </footer>
   );

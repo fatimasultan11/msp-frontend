@@ -1,21 +1,14 @@
+"use client";
+
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { cn } from "@/lib/utils";
 
-const DEFAULT_MESSAGES = {
-  left: "ENJOY 10% Savings — Code: UMRAH10",
-  right: "Travel as a Group of 5 & Enjoy an Exclusive 10% Savings — Code: UMRAH10",
-};
-
 interface PromoBarProps {
-  left?: string;
-  right?: string;
   className?: string;
 }
 
-export function PromoBar({
-  left = DEFAULT_MESSAGES.left,
-  right = DEFAULT_MESSAGES.right,
-  className,
-}: PromoBarProps) {
+export function PromoBar({ className }: PromoBarProps) {
+  const { t } = useTranslations();
   return (
     <div
       className={cn(
@@ -23,8 +16,8 @@ export function PromoBar({
         className
       )}
     >
-      <span className="truncate">{left}</span>
-      <span className="hidden truncate sm:inline">{right}</span>
+      <span className="truncate">{t("promo.left")}</span>
+      <span className="hidden truncate sm:inline">{t("promo.right")}</span>
     </div>
   );
 }

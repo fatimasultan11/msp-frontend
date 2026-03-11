@@ -13,7 +13,8 @@ export const mockPromotions: Promotion[] = [
 ];
 
 export const mockReviews: Review[] = [
-  { id: "rev-1", quote: "Excellent service from arrival to prayer. Madinah Spaces made our Umrah smooth and memorable.", author: "Omar Alkader", location: "Madina, Saudi Arabia", rating: 5, image: "/mock/review-1.jpg" },
-  { id: "rev-2", quote: "Professional and caring team. Highly recommend for family pilgrimage.", author: "Bara Alyus", location: "Olypia", rating: 5, image: "/mock/review-2.jpg" },
-  { id: "rev-3", quote: "Best travel experience we have had. Will book again for Hajj.", author: "Ghoss Alkader", location: "Google", rating: 5, image: "/mock/review-3.jpg" },
+  { id: "rev-1", quote: "Excellent service from arrival to prayer. Madinah Spaces made our Umrah smooth and memorable.", author: "Omar Alkader", location: "Makkah, Saudi Arabia", rating: 5, image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&q=80", source: "Google" },
+  { id: "rev-2", quote: "Professional and caring team. Highly recommend for family pilgrimage.", author: "Bara Elyan", location: "Omran, Oman", rating: 5, source: "Google" },
+  { id: "rev-3", quote: "Best travel experience we have had. Will book again for Hajj.", author: "Ghoss Aladair", location: "Madinah, Saudi Arabia", rating: 5, image: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=400&q=80", source: "Google" },
+  { id: "rev-4", quote: "Really appreciate the help and support from the staff during these tough times. Shoutout to the team.", author: "Chiraz Alkarim", location: "Riyadh, Saudi Arabia", rating: 5, image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&q=80", source: "Google" },
 ];

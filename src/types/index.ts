@@ -45,4 +45,5 @@ export interface Review {
   location: string;
   rating: number;
   image?: string;
+  source?: string;
 }

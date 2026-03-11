@@ -1,7 +1,11 @@
+"use client";
+
 import { SearchWidget } from "./SearchWidget";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { cn } from "@/lib/utils";
 
 export function HeroSection({ className }: { className?: string }) {
+  const { t } = useTranslations();
   return (
     <section
       className={cn(
@@ -17,10 +21,10 @@ export function HeroSection({ className }: { className?: string }) {
       />
       <div className="relative z-10 flex w-full max-w-4xl flex-col items-center gap-8 text-center">
         <h1 className="font-serif text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
-          PLAN YOUR PERFECT PILGRIMAGE
+          {t("hero.title")}
         </h1>
         <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
-          From Arrive to Prayse, We Manage It All
+          {t("hero.subtitle")}
         </p>
         <SearchWidget className="w-full" />
       </div>

@@ -4,16 +4,18 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getDestinations } from "@/lib/api/landing-api";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 import { cn } from "@/lib/utils";
 
 const PLACEHOLDER_IMAGES: Record<string, string> = {
   makkah: "https://images.unsplash.com/photo-1546412414-e1885259563a?w=400&q=80",
-  madinah: "https://images.unsplash.com/photo-1591604129939-f948af18a0f0?w=400&q=80",
-  jeddah: "https://images.unsplash.com/photo-1586724237569-f3d0c2de2f5d?w=400&q=80",
-  riyadh: "https://images.unsplash.com/photo-1586724237569-f3d0c2de2f5d?w=400&q=80",
+  madinah: "https://images.unsplash.com/photo-1546412414-e1885259563a?w=400&q=80",
+  jeddah: "https://images.unsplash.com/photo-1546412414-e1885259563a?w=400&q=80",
+  riyadh: "https://images.unsplash.com/photo-1546412414-e1885259563a?w=400&q=80",
 };
 
 export function FeaturedDestinations({ className }: { className?: string }) {
+  const { t } = useTranslations();
   const [destinations, setDestinations] = useState<Awaited<ReturnType<typeof getDestinations>> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
@@ -23,8 +25,8 @@ export function FeaturedDestinations({ className }: { className?: string }) {
   if (isLoading || !destinations?.length) {
     return (
       <section className={cn("mx-auto max-w-7xl px-4 py-12 sm:px-6", className)}>
-        <h2 className="text-2xl font-semibold text-foreground">Featured Destinations</h2>
-        <p className="mt-1 text-muted-foreground">Search stays & flights to our most popular destinations</p>
+        <h2 className="text-2xl font-semibold text-foreground">{t("destinations.title")}</h2>
+        <p className="mt-1 text-muted-foreground">{t("destinations.subtitle")}</p>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-48 animate-pulse rounded-lg bg-muted" />
@@ -36,8 +38,8 @@ export function FeaturedDestinations({ className }: { className?: string }) {
 
   return (
     <section className={cn("mx-auto max-w-7xl px-4 py-12 sm:px-6", className)}>
-      <h2 className="text-2xl font-semibold text-foreground">Featured Destinations</h2>
-      <p className="mt-1 text-muted-foreground">Search stays & flights to our most popular destinations</p>
+      <h2 className="text-2xl font-semibold text-foreground">{t("destinations.title")}</h2>
+      <p className="mt-1 text-muted-foreground">{t("destinations.subtitle")}</p>
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {destinations.map((d) => (
           <Link
