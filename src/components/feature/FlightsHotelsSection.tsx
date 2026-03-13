@@ -79,7 +79,14 @@ export function FlightsHotelsSection({ className }: { className?: string }) {
   };
 
   return (
-    <section className={cn("mx-auto max-w-7xl px-4 py-12 sm:px-6", className)}>
+    <section 
+      className={cn("mx-auto py-12", className)}
+      style={{
+        maxWidth: "1232px",
+        paddingLeft: "16px",
+        paddingRight: "16px",
+      }}
+    >
       <div className="relative">
         <div
           ref={scrollRef}
@@ -90,9 +97,14 @@ export function FlightsHotelsSection({ className }: { className?: string }) {
             <Link
               key={item.id}
               href={item.href}
-              className="group relative min-w-[280px] max-w-[380px] flex-1 overflow-hidden rounded-xl bg-foreground/90 text-white sm:min-w-[320px]"
+              className="group relative overflow-hidden bg-foreground/90 text-white flex-shrink-0"
+              style={{
+                width: "604px",
+                height: "559px",
+                borderRadius: "20px",
+              }}
             >
-              <div className="relative aspect-[16/10]">
+              <div className="relative w-full h-full">
                 <Image
                   src={item.image}
                   alt={t(item.titleKey)}

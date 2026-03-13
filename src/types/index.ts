@@ -6,7 +6,7 @@ export interface User {
   firstName: string;
   lastName: string;
   phone?: string;
-  role: "pilgrim" | "host" | "agent" | "supplier";
+  role: "pilgrim" | "host" | "agent" | "supplier" | "ops" | "compliance";
 }
 
 export interface AuthTokens {

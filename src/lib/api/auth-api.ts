@@ -17,6 +17,13 @@ export interface RegisterPayload {
   phone?: string;
 }
 
+const AUTH_USER_KEY = "msp_auth_user";
+
+function persistAuthUser(user: AuthUser) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+}
+
 /** Real API: call backend auth endpoint */
 async function loginReal(payload: LoginPayload): Promise<AuthUser> {
   const { data } = await apiClient.post<{
@@ -29,7 +36,7 @@ async function loginReal(payload: LoginPayload): Promise<AuthUser> {
   tokenStorage.setAccessToken(data.accessToken);
   if (data.refreshToken) tokenStorage.setRefreshToken(data.refreshToken);
   tokenStorage.setExpiresAt(expiresAt);
-  return {
+  const authUser: AuthUser = {
     ...data.user,
     tokens: {
       accessToken: data.accessToken,
@@ -37,6 +44,8 @@ async function loginReal(payload: LoginPayload): Promise<AuthUser> {
       expiresAt,
     },
   };
+  persistAuthUser(authUser);
+  return authUser;
 }
 
 /** Real API: call backend register endpoint */
@@ -51,7 +60,7 @@ async function registerReal(payload: RegisterPayload): Promise<AuthUser> {
   tokenStorage.setAccessToken(data.accessToken);
   if (data.refreshToken) tokenStorage.setRefreshToken(data.refreshToken);
   tokenStorage.setExpiresAt(expiresAt);
-  return {
+  const authUser: AuthUser = {
     ...data.user,
     tokens: {
       accessToken: data.accessToken,
@@ -59,17 +68,31 @@ async function registerReal(payload: RegisterPayload): Promise<AuthUser> {
       expiresAt,
     },
   };
+  persistAuthUser(authUser);
+  return authUser;
 }
 
 /** Mock: simulate delay and return mock user with JWT-like token */
 async function loginMock(payload: LoginPayload): Promise<AuthUser> {
   await new Promise((r) => setTimeout(r, 600));
+  const normalized = payload.email.toLowerCase();
+  const role: AuthUser["role"] = normalized.includes("ops")
+    ? "ops"
+    : normalized.includes("compliance")
+      ? "compliance"
+      : normalized.includes("agent")
+        ? "agent"
+        : normalized.includes("host")
+          ? "host"
+          : normalized.includes("supplier")
+            ? "supplier"
+            : "pilgrim";
   const user: AuthUser = {
     id: "usr-mock-1",
     email: payload.email,
     firstName: "Pilgrim",
     lastName: "User",
-    role: "pilgrim",
+    role,
     tokens: {
       accessToken: `mock-jwt-${btoa(payload.email)}-${Date.now()}`,
       refreshToken: `mock-refresh-${Date.now()}`,
@@ -79,6 +102,7 @@ async function loginMock(payload: LoginPayload): Promise<AuthUser> {
   tokenStorage.setAccessToken(user.tokens.accessToken);
   tokenStorage.setRefreshToken(user.tokens.refreshToken ?? "");
   tokenStorage.setExpiresAt(user.tokens.expiresAt);
+  persistAuthUser(user);
   return user;
 }
 
@@ -100,6 +124,7 @@ async function registerMock(payload: RegisterPayload): Promise<AuthUser> {
   tokenStorage.setAccessToken(user.tokens.accessToken);
   tokenStorage.setRefreshToken(user.tokens.refreshToken ?? "");
   tokenStorage.setExpiresAt(user.tokens.expiresAt);
+  persistAuthUser(user);
   return user;
 }
 
@@ -110,5 +135,6 @@ export const authApi = {
     env.useMockData ? registerMock(payload) : registerReal(payload),
   logout: () => {
     tokenStorage.clear();
+    if (typeof window !== "undefined") localStorage.removeItem(AUTH_USER_KEY);
   },
 };

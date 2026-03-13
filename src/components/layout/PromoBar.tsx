@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "@/lib/i18n/useTranslations";
 import { cn } from "@/lib/utils";
 
 interface PromoBarProps {
@@ -8,16 +7,27 @@ interface PromoBarProps {
 }
 
 export function PromoBar({ className }: PromoBarProps) {
-  const { t } = useTranslations();
   return (
     <div
       className={cn(
-        "flex items-center justify-between bg-[var(--madinah-green)] px-4 py-2 text-xs font-medium text-white",
+        "relative overflow-hidden bg-[var(--madinah-green)] py-2.5 text-sm text-white",
         className
       )}
     >
-      <span className="truncate">{t("promo.left")}</span>
-      <span className="hidden truncate sm:inline">{t("promo.right")}</span>
+      <div className="animate-marquee flex whitespace-nowrap">
+        <span className="mx-8">
+          Travel as a Group of 5 & Enjoy an Exclusive 10% Savings — Code: <strong>UMRAH10</strong>
+        </span>
+        <span className="mx-8">
+          Travel as a Group of 5 & Enjoy an Exclusive 10% Savings — Code: <strong>UMRAH10</strong>
+        </span>
+        <span className="mx-8">
+          Travel as a Group of 5 & Enjoy an Exclusive 10% Savings — Code: <strong>UMRAH10</strong>
+        </span>
+        <span className="mx-8">
+          Travel as a Group of 5 & Enjoy an Exclusive 10% Savings — Code: <strong>UMRAH10</strong>
+        </span>
+      </div>
     </div>
   );
 }

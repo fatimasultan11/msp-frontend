@@ -1,0 +1,210 @@
+import type {
+  AuditEventRecord,
+  BiBreakdownRow,
+  BiMetric,
+  GovRetryJob,
+  GovIntegrationService,
+  IncidentRecord,
+} from "@/types/platformOps";
+
+export const GOV_INTEGRATION_SERVICES: GovIntegrationService[] = [
+  {
+    id: "nusuk",
+    service: "Nusuk API",
+    provider: "Ministry of Hajj & Umrah",
+    uptime: "99.91%",
+    status: "healthy",
+    lastSync: "2026-03-13 09:22",
+    avgResponseMs: 340,
+    successRate: "99.2%",
+    queueDepth: 3,
+    circuitBreaker: "closed",
+    endpoints: [
+      "POST /validate-package",
+      "GET /quota-availability",
+      "POST /issue-permit",
+      "GET /permit-status/{id}",
+    ],
+  },
+  {
+    id: "maqam",
+    service: "Maqam API",
+    provider: "E-Visa Platform",
+    uptime: "98.77%",
+    status: "degraded",
+    lastSync: "2026-03-13 09:20",
+    avgResponseMs: 520,
+    successRate: "98.7%",
+    queueDepth: 0,
+    circuitBreaker: "half-open",
+    endpoints: [
+      "POST /visa-application",
+      "PUT /visa-application/{id}/documents",
+      "GET /visa-status/{id}",
+    ],
+  },
+  {
+    id: "tawakkalna",
+    service: "Tawakkalna API",
+    provider: "Health Platform",
+    uptime: "97.12%",
+    status: "degraded",
+    lastSync: "2026-03-13 09:19",
+    avgResponseMs: 2100,
+    successRate: "94.1%",
+    queueDepth: 12,
+    circuitBreaker: "half-open",
+    endpoints: [
+      "POST /push-permit",
+      "GET /health-status/{national_id}",
+      "GET /vaccination-record/{national_id}",
+    ],
+  },
+  {
+    id: "absher",
+    service: "Absher API",
+    provider: "Digital Identity",
+    uptime: "99.40%",
+    status: "healthy",
+    lastSync: "2026-03-13 09:23",
+    avgResponseMs: 280,
+    successRate: "99.8%",
+    queueDepth: 0,
+    circuitBreaker: "closed",
+    endpoints: ["POST /verify-identity", "GET /family-members/{national_id}"],
+  },
+  {
+    id: "muqeem",
+    service: "Muqeem API",
+    provider: "Resident Services",
+    uptime: "95.44%",
+    status: "down",
+    lastSync: "2026-03-13 08:58",
+    avgResponseMs: 0,
+    successRate: "0.0%",
+    queueDepth: 47,
+    circuitBreaker: "open",
+    endpoints: [
+      "GET /resident-status/{iqama_number}",
+      "GET /exit-reentry-permit/{iqama_number}",
+    ],
+  },
+];
+
+export const GOV_RETRY_QUEUE: GovRetryJob[] = [
+  {
+    id: "rq-1",
+    serviceId: "muqeem",
+    operation: "resident-status:IQ-88413922",
+    nextRetryAt: "2026-03-13 09:40",
+    attempts: 5,
+    maxAttempts: 12,
+    state: "retrying",
+  },
+  {
+    id: "rq-2",
+    serviceId: "tawakkalna",
+    operation: "push-permit:UM-2026-89441",
+    nextRetryAt: "2026-03-13 09:36",
+    attempts: 2,
+    maxAttempts: 12,
+    state: "queued",
+  },
+  {
+    id: "rq-3",
+    serviceId: "muqeem",
+    operation: "exit-reentry-permit:IQ-91002211",
+    nextRetryAt: "2026-03-13 10:15",
+    attempts: 12,
+    maxAttempts: 12,
+    state: "manual_escalation",
+  },
+];
+
+export const BI_METRICS: BiMetric[] = [
+  { id: "m1", label: "Gross Booking Value", value: "SAR 4.2M", delta: "+8.6%", trend: "up" },
+  { id: "m2", label: "Conversion Rate", value: "6.4%", delta: "+0.9%", trend: "up" },
+  { id: "m3", label: "Average Order Value", value: "SAR 3,210", delta: "-1.2%", trend: "down" },
+  { id: "m4", label: "Refund Ratio", value: "2.1%", delta: "0.0%", trend: "flat" },
+];
+
+export const BI_BREAKDOWN: BiBreakdownRow[] = [
+  {
+    id: "b1",
+    segment: "Pilgrim Direct",
+    bookings: 892,
+    revenue: 2210000,
+    conversionRate: "7.1%",
+  },
+  {
+    id: "b2",
+    segment: "B2B Agent",
+    bookings: 504,
+    revenue: 1560000,
+    conversionRate: "5.9%",
+  },
+  {
+    id: "b3",
+    segment: "Host Upsell",
+    bookings: 238,
+    revenue: 430000,
+    conversionRate: "4.4%",
+  },
+];
+
+export const INCIDENTS: IncidentRecord[] = [
+  {
+    id: "i1",
+    title: "MOH Compliance API Timeout Spike",
+    severity: "high",
+    status: "investigating",
+    affectedService: "Health Requirement Check",
+    startedAt: "2026-03-13 08:55",
+  },
+  {
+    id: "i2",
+    title: "Webhook Delivery Retries Exceed Threshold",
+    severity: "medium",
+    status: "mitigated",
+    affectedService: "Notification Pipeline",
+    startedAt: "2026-03-13 07:42",
+  },
+  {
+    id: "i3",
+    title: "Search Cluster CPU Alert",
+    severity: "low",
+    status: "open",
+    affectedService: "Search Engine",
+    startedAt: "2026-03-13 09:12",
+  },
+];
+
+export const AUDIT_EVENTS: AuditEventRecord[] = [
+  {
+    id: "ae-1",
+    timestamp: "2026-03-13 09:15:22",
+    actorRole: "ops",
+    action: "incident.update",
+    resource: "incident:i2",
+    outcome: "success",
+    detail: "Marked as mitigated and published status update.",
+  },
+  {
+    id: "ae-2",
+    timestamp: "2026-03-13 09:02:40",
+    actorRole: "compliance",
+    action: "privacy.request.review",
+    resource: "privacy:PR-2091",
+    outcome: "warning",
+    detail: "Additional identity verification requested.",
+  },
+  {
+    id: "ae-3",
+    timestamp: "2026-03-13 08:58:10",
+    actorRole: "system",
+    action: "integrations.healthcheck",
+    resource: "gov:muqeem",
+    outcome: "failed",
+    detail: "Consecutive failures triggered open circuit.",
+  },
+];

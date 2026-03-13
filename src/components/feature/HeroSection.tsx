@@ -1,32 +1,39 @@
 "use client";
 
 import { SearchWidget } from "./SearchWidget";
-import { useTranslations } from "@/lib/i18n/useTranslations";
 import { cn } from "@/lib/utils";
 
 export function HeroSection({ className }: { className?: string }) {
-  const { t } = useTranslations();
   return (
     <section
       className={cn(
-        "relative flex min-h-[420px] flex-col items-center justify-center bg-foreground/5 px-4 py-16 sm:min-h-[480px] sm:py-24",
+        "relative flex min-h-[580px] flex-col items-center justify-start pt-12 pb-[100px] sm:min-h-[620px] sm:pt-16",
         className
       )}
     >
+      {/* Background Image */}
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-30"
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: "url(https://images.unsplash.com/photo-1546412414-e1885259563a?w=1920&q=80)",
+          backgroundImage: "url(https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?w=1920&q=80)",
         }}
       />
-      <div className="relative z-10 flex w-full max-w-4xl flex-col items-center gap-8 text-center">
-        <h1 className="font-serif text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
-          {t("hero.title")}
+      {/* Overlay for better text readability */}
+      <div className="absolute inset-0 bg-black/30" />
+
+      {/* Content */}
+      <div className="relative z-10 flex w-full flex-col items-center gap-4 text-center px-4">
+        <h1 className="font-serif text-4xl font-normal tracking-wide text-white uppercase sm:text-5xl md:text-[56px]" style={{ letterSpacing: '0.15em' }}>
+          Plan Your Perfect Pilgrimage
         </h1>
-        <p className="max-w-xl text-lg text-muted-foreground sm:text-xl">
-          {t("hero.subtitle")}
+        <p className="text-lg text-white/90 sm:text-xl">
+          From Arrival to Prayer, We Manage It All !
         </p>
-        <SearchWidget className="w-full" />
+      </div>
+
+      {/* Search Widget - no wrapper constraints */}
+      <div className="relative z-10 mt-8 w-full">
+        <SearchWidget />
       </div>
     </section>
   );

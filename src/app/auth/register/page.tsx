@@ -12,10 +12,21 @@ export default function RegisterPage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [identityMethod, setIdentityMethod] = useState<"passport_ocr" | "manual">("passport_ocr");
+  const [localError, setLocalError] = useState<string | null>(null);
   const register = useRegister();
+
+  const passwordStrength =
+    password.length >= 12 ? "strong" : password.length >= 8 ? "medium" : "weak";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setLocalError(null);
+    if (!acceptTerms) {
+      setLocalError("You must accept terms and privacy policy to continue.");
+      return;
+    }
     register.mutate({
       email,
       password,
@@ -89,6 +100,9 @@ export default function RegisterPage() {
               autoComplete="new-password"
               minLength={8}
             />
+            <p className="mt-1 text-xs text-gray-500">
+              Strength: <span className="font-medium capitalize">{passwordStrength}</span>
+            </p>
           </div>
           <div>
             <label htmlFor="phone" className="mb-1 block text-sm font-medium text-foreground">
@@ -103,6 +117,38 @@ export default function RegisterPage() {
               autoComplete="tel"
             />
           </div>
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+            <p className="text-xs font-medium text-gray-700">Onboarding Method (Mock)</p>
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                className={`rounded-md border px-3 py-1.5 text-xs ${identityMethod === "passport_ocr" ? "border-[#1e5631] bg-[#1e5631]/10 text-[#1e5631]" : "border-gray-200 text-gray-700"}`}
+                onClick={() => setIdentityMethod("passport_ocr")}
+              >
+                Passport OCR
+              </button>
+              <button
+                type="button"
+                className={`rounded-md border px-3 py-1.5 text-xs ${identityMethod === "manual" ? "border-[#1e5631] bg-[#1e5631]/10 text-[#1e5631]" : "border-gray-200 text-gray-700"}`}
+                onClick={() => setIdentityMethod("manual")}
+              >
+                Manual Entry
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] text-gray-500">
+              Selected flow: {identityMethod === "passport_ocr" ? "OCR-assisted onboarding" : "Manual onboarding"}.
+            </p>
+          </div>
+          <label className="flex items-start gap-2 text-xs text-gray-700">
+            <input
+              type="checkbox"
+              checked={acceptTerms}
+              onChange={(e) => setAcceptTerms(e.target.checked)}
+              className="mt-0.5 size-4"
+            />
+            <span>I agree to Terms of Service and Privacy Policy.</span>
+          </label>
+          {localError ? <p className="text-sm text-destructive">{localError}</p> : null}
           {register.isError && (
             <p className="text-sm text-destructive">
               {register.error instanceof Error ? register.error.message : "Registration failed"}
@@ -116,6 +162,14 @@ export default function RegisterPage() {
           >
             {register.isPending ? "Creating account…" : "Create Account"}
           </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" className="w-full">
+              Sign up with Google
+            </Button>
+            <Button type="button" variant="outline" className="w-full">
+              Sign up with Apple
+            </Button>
+          </div>
         </form>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}

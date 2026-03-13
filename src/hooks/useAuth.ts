@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi, type LoginPayload, type RegisterPayload } from "@/lib/api/auth-api";
+import { useAuthStore } from "@/lib/stores/authStore";
 
 export function useLogin() {
   const router = useRouter();
+  const setUser = useAuthStore((s) => s.setUser);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -13,7 +15,8 @@ export function useLogin() {
     setIsPending(true);
     setError(null);
     try {
-      await authApi.login(payload);
+      const user = await authApi.login(payload);
+      setUser(user);
       if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("auth:login"));
       router.push("/");
     } catch (e) {
@@ -28,6 +31,7 @@ export function useLogin() {
 
 export function useRegister() {
   const router = useRouter();
+  const setUser = useAuthStore((s) => s.setUser);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -35,7 +39,8 @@ export function useRegister() {
     setIsPending(true);
     setError(null);
     try {
-      await authApi.register(payload);
+      const user = await authApi.register(payload);
+      setUser(user);
       if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("auth:login"));
       router.push("/");
     } catch (e) {
@@ -50,8 +55,10 @@ export function useRegister() {
 
 export function useLogout() {
   const router = useRouter();
+  const logoutStore = useAuthStore((s) => s.logout);
   return () => {
     authApi.logout();
+    logoutStore();
     if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("auth:logout"));
     router.push("/");
   };

@@ -17,23 +17,35 @@ export function PromotionsSection({ className }: { className?: string }) {
   if (isLoading || !promotions?.length) return null;
 
   return (
-    <section className={cn("mx-auto max-w-7xl px-4 py-12 sm:px-6", className)}>
-      <div className="flex items-center justify-between">
+    <section 
+      className={cn("mx-auto py-12", className)}
+      style={{
+        maxWidth: "1232px",
+        paddingLeft: "16px",
+        paddingRight: "16px",
+      }}
+    >
+      <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-semibold text-foreground">{t("promotions.title")}</h2>
-        <Link href="/deals" className="text-sm font-medium text-[var(--madinah-gold)] hover:underline">
+        <Link href="/promos" className="text-sm font-medium text-[var(--madinah-gold)] hover:underline">
           {t("promotions.viewAll")}
         </Link>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="flex gap-[38px]">
         {promotions.map((p) => (
           <div
             key={p.id}
             className={cn(
-              "relative flex min-h-[180px] flex-col justify-between overflow-hidden rounded-xl p-6 text-white",
+              "relative flex flex-col justify-between overflow-hidden p-6 text-white",
               p.theme === "blue" && "bg-[#1e3a5f]",
               p.theme === "purple" && "bg-[#7c3aed]",
               p.theme === "default" && "bg-[var(--madinah-green)]"
             )}
+            style={{
+              width: "597px",
+              height: "281px",
+              borderRadius: "14px",
+            }}
           >
             {p.theme === "blue" && (
               <div className="absolute bottom-0 right-0 opacity-20">

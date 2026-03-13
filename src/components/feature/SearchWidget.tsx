@@ -4,198 +4,321 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bed,
-  Airplane,
+  AirplaneTilt,
   Car,
   Mosque,
-  Star,
+  MapPin,
   MagnifyingGlass,
+  CaretDown,
 } from "@phosphor-icons/react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useTranslations } from "@/lib/i18n/useTranslations";
 import { cn } from "@/lib/utils";
 import type { SearchTabId } from "@/types";
 
-const TABS: { id: SearchTabId; key: "search.tab.stays" | "search.tab.flights" | "search.tab.transport" | "search.tab.umrah" | "search.tab.activities"; icon: React.ElementType }[] = [
-  { id: "stays", key: "search.tab.stays", icon: Bed },
-  { id: "flights", key: "search.tab.flights", icon: Airplane },
-  { id: "transport", key: "search.tab.transport", icon: Car },
-  { id: "umrah", key: "search.tab.umrah", icon: Mosque },
-  { id: "activities", key: "search.tab.activities", icon: Star },
+const TABS: { id: SearchTabId; label: string; icon: React.ElementType }[] = [
+  { id: "stays", label: "Stays", icon: Bed },
+  { id: "flights", label: "Flights", icon: AirplaneTilt },
+  { id: "transport", label: "Transport", icon: Car },
+  { id: "umrah", label: "Umrah Packages", icon: Mosque },
+  { id: "activities", label: "Activities", icon: MapPin },
 ];
+
+interface SearchFormData {
+  location: string;
+  checkin: string;
+  checkout: string;
+  guests: number;
+  rooms: number;
+}
+
+const DEFAULT_SEARCH_BY_TAB: Record<SearchTabId, SearchFormData> = {
+  stays: {
+    location: "Riyadh, Saudi Arabia",
+    checkin: "2026-02-05",
+    checkout: "2026-02-08",
+    guests: 2,
+    rooms: 1,
+  },
+  flights: {
+    location: "Cairo to Jeddah",
+    checkin: "2026-02-05",
+    checkout: "2026-02-12",
+    guests: 2,
+    rooms: 1,
+  },
+  transport: {
+    location: "Jeddah Airport",
+    checkin: "2026-02-05",
+    checkout: "2026-02-05",
+    guests: 5,
+    rooms: 1,
+  },
+  umrah: {
+    location: "Cairo, Egypt",
+    checkin: "2026-02-05",
+    checkout: "2026-02-12",
+    guests: 2,
+    rooms: 1,
+  },
+  activities: {
+    location: "Madinah",
+    checkin: "2026-02-06",
+    checkout: "2026-02-06",
+    guests: 2,
+    rooms: 1,
+  },
+};
 
 export function SearchWidget({ className }: { className?: string }) {
   const router = useRouter();
-  const { t } = useTranslations();
   const [activeTab, setActiveTab] = useState<SearchTabId>("stays");
 
   const handleSearch = () => {
-    router.push(`/search?type=${activeTab}`);
+    const formData = DEFAULT_SEARCH_BY_TAB[activeTab];
+    const params = new URLSearchParams({
+      type: activeTab,
+      location: formData.location,
+      checkin: formData.checkin,
+      checkout: formData.checkout,
+      guests: String(formData.guests),
+      rooms: String(formData.rooms),
+    });
+    router.push(`/search?${params.toString()}`);
   };
 
   return (
     <div
-      className={cn(
-        "w-full max-w-4xl rounded-lg border border-border bg-card/95 p-4 shadow-lg backdrop-blur sm:p-5",
-        className
-      )}
+      className={cn("mx-auto w-[1232px] bg-white shadow-xl", className)}
+      style={{ 
+        height: '251px', 
+        borderRadius: '17px' 
+      }}
     >
-      <div className="mb-4 flex w-full flex-wrap gap-0 border-b border-border">
-        {TABS.map(({ id, key, icon: Icon }) => (
+      {/* Tabs */}
+      <div className="flex border-b border-gray-100 px-6">
+        {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => setActiveTab(id)}
             className={cn(
-              "flex items-center gap-1.5 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
-              activeTab === id &&
-                "border-[var(--madinah-green)] bg-[var(--madinah-gold)]/15 text-foreground"
+              "flex items-center gap-2 px-5 py-5 text-sm font-medium transition-colors border-b-[3px] -mb-[1px]",
+              activeTab === id
+                ? "border-[#c9a86c] text-[#c9a86c]"
+                : "border-transparent text-[#1a1a1a] hover:text-[#1e5631]"
             )}
           >
-            <Icon className="size-4" weight="duotone" />
-            {t(key)}
+            <Icon className="size-5" weight={activeTab === id ? "fill" : "regular"} />
+            {label}
           </button>
         ))}
       </div>
-      {/* Fixed min-height so UI stays consistent when switching tabs */}
-      <div className="min-h-[88px] w-full">
-        {activeTab === "stays" && <StaysForm onSearch={handleSearch} t={t} />}
-        {activeTab === "flights" && <FlightsForm onSearch={handleSearch} t={t} />}
-        {activeTab === "transport" && <TransportForm onSearch={handleSearch} t={t} />}
-        {activeTab === "umrah" && <UmrahForm onSearch={handleSearch} t={t} />}
-        {activeTab === "activities" && <ActivitiesForm onSearch={handleSearch} t={t} />}
+
+      {/* Search Form */}
+      <div className="px-6 py-8">
+        {activeTab === "stays" && <StaysForm onSearch={handleSearch} />}
+        {activeTab === "flights" && <FlightsForm onSearch={handleSearch} />}
+        {activeTab === "transport" && <TransportForm onSearch={handleSearch} />}
+        {activeTab === "umrah" && <UmrahForm onSearch={handleSearch} />}
+        {activeTab === "activities" && <ActivitiesForm onSearch={handleSearch} />}
       </div>
     </div>
   );
 }
 
-type T = (key: string) => string;
-
-function StaysForm({ onSearch, t }: { onSearch: () => void; t: T }) {
+// Floating label input field component
+function FloatingField({ 
+  label, 
+  value, 
+  className 
+}: { 
+  label: string; 
+  value: string; 
+  className?: string 
+}) {
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="min-w-[140px] flex-1">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.staysPlaces")}</label>
-        <Input placeholder="Riyadh, Saudi Arabia" defaultValue="Riyadh, Saudi Arabia" />
-      </div>
-      <div className="w-[120px]">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.dateFrom")}</label>
-        <Input placeholder="Thu, 5 Feb" />
-      </div>
-      <div className="w-[120px]">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.dateTo")}</label>
-        <Input placeholder="Thu, 5 Feb" />
-      </div>
-      <div className="min-w-[160px] flex-1">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.noOfPeople")}</label>
-        <Input placeholder="1 Room, 2 Adults, 0 Child" defaultValue="1 Room, 2 Adults, 0 Child" />
-      </div>
-      <Button onClick={onSearch} className="bg-[var(--madinah-gold)] text-foreground hover:opacity-90" size="lg">
+    <div className={cn("relative", className)}>
+      {/* Floating label */}
+      <span className="absolute -top-2.5 left-3 bg-white px-1 text-[11px] text-gray-500 z-10">
+        {label}
+      </span>
+      {/* Field */}
+      <button
+        type="button"
+        className="flex h-[52px] w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 text-left text-[14px] text-[#1a1a1a] transition hover:border-gray-400"
+      >
+        <span>{value}</span>
+        <CaretDown className="size-4 text-gray-400 flex-shrink-0 ml-2" />
+      </button>
+    </div>
+  );
+}
+
+function StaysForm({ onSearch }: { onSearch: () => void }) {
+  return (
+    <div className="flex items-center gap-4">
+      <FloatingField
+        label="Stays / Places"
+        value={DEFAULT_SEARCH_BY_TAB.stays.location}
+        className="flex-[2] min-w-0"
+      />
+      <FloatingField
+        label="Date From"
+        value="Thu, 5 Feb"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="Date To"
+        value="Sun, 8 Feb"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="No. of People"
+        value="1 Room, 2 Adults, 0 Child"
+        className="flex-[2] min-w-0"
+      />
+      <button
+        onClick={onSearch}
+        className="flex h-[52px] items-center justify-center gap-2 rounded-lg bg-[#c9a86c] px-10 font-medium text-white transition-opacity hover:opacity-90 flex-shrink-0"
+      >
         <MagnifyingGlass className="size-4" weight="bold" />
-        {t("search.button")}
-      </Button>
+        Search
+      </button>
     </div>
   );
 }
 
-function FlightsForm({ onSearch, t }: { onSearch: () => void; t: T }) {
+function FlightsForm({ onSearch }: { onSearch: () => void }) {
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-[140px] flex-1">
-          <label className="mb-1 block text-xs text-muted-foreground">{t("search.takeoffFrom")}</label>
-          <Input placeholder="Riyadh, Saudi Arabia" />
-        </div>
-        <div className="min-w-[140px] flex-1">
-          <label className="mb-1 block text-xs text-muted-foreground">{t("search.takeoffIn")}</label>
-          <Input placeholder="Doha, Qatar" />
-        </div>
-        <div className="w-[120px]">
-          <label className="mb-1 block text-xs text-muted-foreground">{t("search.dateFrom")}</label>
-          <Input placeholder="Thu, 4 Feb" />
-        </div>
-        <div className="w-[120px]">
-          <label className="mb-1 block text-xs text-muted-foreground">{t("search.dateTo")}</label>
-          <Input placeholder="Thu, 4 Feb" />
-        </div>
-        <div className="min-w-[140px]">
-          <label className="mb-1 block text-xs text-muted-foreground">{t("search.noOfPeople")}</label>
-          <Input placeholder="1 Room, 2 Adults, 0 Child" defaultValue="1 Room, 2 Adults, 0 Child" />
-        </div>
-        <Button onClick={onSearch} className="bg-[var(--madinah-gold)] text-foreground hover:opacity-90" size="lg">
-          <MagnifyingGlass className="size-4" weight="bold" />
-          {t("search.button")}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function TransportForm({ onSearch, t }: { onSearch: () => void; t: T }) {
-  return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="min-w-[160px] flex-1">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.pickupLocation")}</label>
-        <Input placeholder="Airport / Station" />
-      </div>
-      <div className="w-[120px]">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.pickupDate")}</label>
-        <Input placeholder="Add Date" />
-      </div>
-      <div className="w-[100px]">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.time")}</label>
-        <Input placeholder="Time" />
-      </div>
-      <div className="w-[120px]">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.dropoffDate")}</label>
-        <Input placeholder="Add Date" />
-      </div>
-      <div className="w-[100px]">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.time")}</label>
-        <Input placeholder="Time" />
-      </div>
-      <Button onClick={onSearch} className="bg-[var(--madinah-gold)] text-foreground hover:opacity-90" size="lg">
+    <div className="flex items-center gap-4">
+      <FloatingField
+        label="From"
+        value="Cairo, Egypt"
+        className="flex-[1.5] min-w-0"
+      />
+      <FloatingField
+        label="To"
+        value="Jeddah, Saudi Arabia"
+        className="flex-[1.5] min-w-0"
+      />
+      <FloatingField
+        label="Departure"
+        value="Thu, 5 Feb"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="Return"
+        value="Thu, 12 Feb"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="Passengers"
+        value="2 Adults, 0 Child"
+        className="flex-[1.5] min-w-0"
+      />
+      <button
+        onClick={onSearch}
+        className="flex h-[52px] items-center justify-center gap-2 rounded-lg bg-[#c9a86c] px-10 font-medium text-white transition-opacity hover:opacity-90 flex-shrink-0"
+      >
         <MagnifyingGlass className="size-4" weight="bold" />
-        {t("search.button")}
-      </Button>
+        Search
+      </button>
     </div>
   );
 }
 
-function UmrahForm({ onSearch, t }: { onSearch: () => void; t: T }) {
+function TransportForm({ onSearch }: { onSearch: () => void }) {
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="min-w-[280px] flex-1">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.yourLocation")}</label>
-        <Input placeholder="Departure Country / City / Airport" />
-      </div>
-      <Button onClick={onSearch} className="bg-[var(--madinah-gold)] text-foreground hover:opacity-90" size="lg">
+    <div className="flex items-center gap-4">
+      <FloatingField
+        label="Pickup Location"
+        value="Jeddah Airport"
+        className="flex-[1.5] min-w-0"
+      />
+      <FloatingField
+        label="Pickup Date"
+        value="Thu, 5 Feb"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="Time"
+        value="10:30 AM"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="Drop-off"
+        value="Makkah Hotel Zone"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="Travelers"
+        value="5 People, 4 Bags"
+        className="flex-1 min-w-0"
+      />
+      <button
+        onClick={onSearch}
+        className="flex h-[52px] items-center justify-center gap-2 rounded-lg bg-[#c9a86c] px-10 font-medium text-white transition-opacity hover:opacity-90 flex-shrink-0"
+      >
         <MagnifyingGlass className="size-4" weight="bold" />
-        {t("search.button")}
-      </Button>
+        Search
+      </button>
     </div>
   );
 }
 
-function ActivitiesForm({ onSearch, t }: { onSearch: () => void; t: T }) {
+function UmrahForm({ onSearch }: { onSearch: () => void }) {
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="min-w-[140px] flex-1">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.location")}</label>
-        <Input placeholder="Choose City" />
-      </div>
-      <div className="w-[120px]">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.selectDate")}</label>
-        <Input placeholder="Select Date" />
-      </div>
-      <div className="min-w-[120px]">
-        <label className="mb-1 block text-xs text-muted-foreground">{t("search.noOfTravelers")}</label>
-        <Input placeholder="No of People" />
-      </div>
-      <Button onClick={onSearch} className="bg-[var(--madinah-gold)] text-foreground hover:opacity-90" size="lg">
+    <div className="flex items-center gap-4">
+      <FloatingField
+        label="Your Location"
+        value="Cairo, Egypt"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="Travel Window"
+        value="5 Feb - 12 Feb"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="Pilgrims"
+        value="2 Adults"
+        className="flex-1 min-w-0"
+      />
+      <button
+        onClick={onSearch}
+        className="flex h-[52px] items-center justify-center gap-2 rounded-lg bg-[#c9a86c] px-10 font-medium text-white transition-opacity hover:opacity-90 flex-shrink-0"
+      >
         <MagnifyingGlass className="size-4" weight="bold" />
-        {t("search.button")}
-      </Button>
+        Search
+      </button>
+    </div>
+  );
+}
+
+function ActivitiesForm({ onSearch }: { onSearch: () => void }) {
+  return (
+    <div className="flex items-center gap-4">
+      <FloatingField
+        label="Location"
+        value="Madinah"
+        className="flex-[1.5] min-w-0"
+      />
+      <FloatingField
+        label="Select Date"
+        value="Fri, 6 Feb"
+        className="flex-1 min-w-0"
+      />
+      <FloatingField
+        label="No. of Travelers"
+        value="2 Travelers"
+        className="flex-1 min-w-0"
+      />
+      <button
+        onClick={onSearch}
+        className="flex h-[52px] items-center justify-center gap-2 rounded-lg bg-[#c9a86c] px-10 font-medium text-white transition-opacity hover:opacity-90 flex-shrink-0"
+      >
+        <MagnifyingGlass className="size-4" weight="bold" />
+        Search
+      </button>
     </div>
   );
 }
